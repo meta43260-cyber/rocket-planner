@@ -102,7 +102,15 @@ function drawMap(data,p){
   const tiles=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap",maxZoom:18});
   let tileErrors=0;tiles.on("tileerror",()=>{tileErrors++;if(tileErrors>=3&&mapObj===currentMap){try{currentMap.remove()}catch(_){}mapObj=null;renderGroundTrackFallback(el,asc,coast,orb,p)}});tiles.addTo(currentMap);
   splitTrack(asc).forEach(seg=>L.polyline(seg,{color:"#ff8b59",weight:3,opacity:.95}).addTo(currentMap).bindPopup("Ascent"));
-  splitTrack(coast).forEach(seg=>L.polyline(seg,{color:"#f5c76b",weight:2.5,dashArray:"4 4",opacity:.95}).addTo(currentMap).bindPopup("Coast"));
+  splitTrack(coast).forEach(seg=>L.polyline(seg,{color:"#ffd24a",weight:5,dashArray:"8 5",opacity:1}).addTo(currentMap).bindPopup("Coast"));
+  if(coastRows.length){
+   const first=coastRows[0],last=coastRows[coastRows.length-1];
+   const coastLabel=row=>"Coast · T+"+Number(row.t).toFixed(1)+" s · "+Number(row.alt_km).toFixed(1)+" km";
+   L.circleMarker([Number(first.lat),Number(first.lon)],{radius:6,color:"#5b3b00",weight:2,fillColor:"#ffd24a",fillOpacity:1}).addTo(currentMap).bindPopup("Coast start · "+coastLabel(first));
+   if(coastRows.length>1)L.circleMarker([Number(last.lat),Number(last.lon)],{radius:6,color:"#5b3b00",weight:2,fillColor:"#fff0a6",fillOpacity:1}).addTo(currentMap).bindPopup("Coast end · "+coastLabel(last));
+  }
+  const coastStatus=document.getElementById("coast-map-status");
+  if(coastStatus)coastStatus.textContent=coast.length>1?("Coast: "+coast.length+" จุดพิกัด"):(coast.length===1?"Coast มีเพียง 1 จุด — แสดงตำแหน่งเริ่ม/สิ้นสุด":"API ไม่ได้ส่งจุด Coast สำหรับเที่ยวบินนี้");
   splitTrack(orb).forEach(seg=>L.polyline(seg,{color:"#53d5d0",weight:2,dashArray:"6 5",opacity:.9}).addTo(currentMap).bindPopup("Orbit"));
   if(Number.isFinite(Number(p.site_lat))&&Number.isFinite(Number(p.site_lon)))L.marker([p.site_lat,p.site_lon]).addTo(currentMap).bindPopup("Launch site");
   if(Number.isFinite(Number(p.obs_lat))&&Number.isFinite(Number(p.obs_lon)))L.marker([p.obs_lat,p.obs_lon]).addTo(currentMap).bindPopup("Observer");
